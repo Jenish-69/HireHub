@@ -1,0 +1,39 @@
+
+.stats {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 48px clamp(36px, 8vw, 120px);
+  padding: 50px 20px;
+  background-color: white;
+  text-align: center;
+}
+
+.stats h2 {
+  color: #2563eb;
+  font-size: 32px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.stats p {
+  color: #64748b;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.stats .stats-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .stats {
+    gap: 28px;
+    flex-direction: column;
+    padding: 36px 20px;
+  }
+}

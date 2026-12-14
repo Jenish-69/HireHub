@@ -1,0 +1,84 @@
+
+.home-hero {
+  text-align: center;
+  padding: 100px 20px;
+  background: linear-gradient(180deg, #eff6ff, #f8fafc);
+}
+
+.home-hero h1 {
+  font-size: 56px;
+  font-weight: 800;
+  color: #172554;
+  margin-bottom: 20px;
+}
+
+.home-hero h1 span {
+  color: #2563eb;
+}
+
+.home-hero p {
+  font-size: 18px;
+  color: #64748b;
+  line-height: 1.7;
+  max-width: 600px;
+  margin: 0 auto 35px;
+}
+
+.home-hero-search {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.home-hero-search input {
+  width: 350px;
+  padding: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  outline: none;
+}
+
+.home-hero-search input:focus {
+  border-color: #2563eb;
+}
+
+.home-hero-search button {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 16px 28px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home-hero-search button:hover {
+  background-color: #1d4ed8;
+}
+
+@media (max-width: 768px) {
+  .home-hero h1 {
+    font-size: 36px;
+  }
+
+  .home-hero p {
+    font-size: 16px;
+  }
+
+  .home-hero-search {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .home-hero-search input {
+    width: 100%;
+    max-width: 350px;
+  }
+
+  .home-hero-search button {
+    width: 100%;
+    max-width: 350px;
+  }
+}

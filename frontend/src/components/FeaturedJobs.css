@@ -1,0 +1,83 @@
+
+.featured-jobs {
+  padding: 70px 8%;
+  background-color: #f8fafc;
+  text-align: center;
+}
+
+.featured-jobs h2 {
+  font-size: 32px;
+  color: #172554;
+  margin-bottom: 12px;
+}
+
+.featured-jobs > p {
+  color: #64748b;
+  margin-bottom: 40px;
+}
+
+.job-list {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.job-card {
+  background-color: white;
+  width: 300px;
+  padding: 28px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.job-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.job-card h3 {
+  color: #172554;
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.job-card p {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.job-card button {
+  margin-top: 15px;
+  padding: 11px 18px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.job-card button:hover {
+  background-color: #1d4ed8;
+}
+
+@media (max-width: 768px) {
+  .job-list {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .job-card {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .featured-jobs {
+    padding: 50px 20px;
+  }
+}
