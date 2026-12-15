@@ -16,6 +16,7 @@ import RecruiterDashboard from './pages/RecruiterDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import StudentDashboard from './pages/StudentDashboard';
 import AdminAnalyticsDashboard from './pages/AdminAnalyticsDashboard';
+import AdminApplicationDetails from './pages/AdminApplicationDetails';
 import { useAuth } from './auth/useAuth';
 
 function DashboardRedirect() {
@@ -74,6 +75,7 @@ function App() {
         </Route>
         <Route element={<RequireAuth roles={['ADMIN']} />}>
           <Route path="/dashboard/admin/analytics" element={<AdminAnalyticsDashboard />} />
+          <Route path="/dashboard/admin/applications/:id" element={<AdminApplicationDetails />} />
           <Route path="/dashboard/admin" element={<AdminDashboard />} />
         </Route>
         <Route path="/login" element={<Login />} />

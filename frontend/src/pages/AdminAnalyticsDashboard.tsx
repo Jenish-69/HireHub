@@ -364,12 +364,18 @@ function AdminAnalyticsDashboard() {
                   <ul className="analytics-activity-list">
                     {analytics.recentApplications.map((application) => (
                       <li key={application.applicationId}>
-                        <span className="analytics-activity-dot applications-dot" aria-hidden="true" />
-                        <div>
-                          <strong>{application.jobTitle}</strong>
-                          <span>{application.company} · {application.applicationStatus || 'Unknown status'}</span>
-                        </div>
-                        <time>{formatDateTime(application.appliedAt)}</time>
+                        <Link
+                          className="analytics-application-link"
+                          to={`/dashboard/admin/applications/${application.applicationId}`}
+                          aria-label={`View application details for ${application.jobTitle} at ${application.company}`}
+                        >
+                          <span className="analytics-activity-dot applications-dot" aria-hidden="true" />
+                          <div>
+                            <strong>{application.jobTitle}</strong>
+                            <span>{application.company} · {application.applicationStatus || 'Unknown status'}</span>
+                          </div>
+                          <time>{formatDateTime(application.appliedAt)}</time>
+                        </Link>
                       </li>
                     ))}
                   </ul>

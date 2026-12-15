@@ -1,0 +1,153 @@
+.admin-application-page {
+  background:
+    radial-gradient(ellipse at 85% 0, rgba(219, 234, 254, 0.48), transparent 34%),
+    #f8fafc;
+}
+
+.admin-application-header {
+  padding-bottom: 32px;
+}
+
+.admin-application-header .analytics-back-link {
+  margin-top: 20px;
+}
+
+.admin-application-content {
+  width: min(900px, calc(100% - 48px));
+}
+
+.admin-application-card {
+  display: grid;
+  gap: 26px;
+  padding: clamp(20px, 4vw, 34px);
+}
+
+.admin-application-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.admin-application-heading .dashboard-eyebrow,
+.admin-application-document .dashboard-eyebrow {
+  margin-bottom: 7px;
+}
+
+.admin-application-heading h2,
+.admin-application-document h2 {
+  margin: 0;
+  color: #172554;
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+
+.admin-application-status {
+  flex: 0 0 auto;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.admin-application-status.status-shortlisted,
+.admin-application-status.status-accepted {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.admin-application-status.status-rejected {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.admin-application-status.status-under-review,
+.admin-application-status.status-interview {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.admin-application-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin: 26px 0 0;
+}
+
+.admin-application-details-grid div {
+  min-width: 0;
+}
+
+.admin-application-details-grid dt {
+  margin-bottom: 6px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-application-details-grid dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #172554;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.admin-application-document {
+  display: grid;
+  gap: 13px;
+  padding-top: 23px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.admin-application-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-application-actions a {
+  align-items: center;
+  margin-top: 0;
+  text-decoration: none;
+}
+
+.admin-application-document-empty {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.admin-application-cover-letter {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 600px) {
+  .admin-application-content {
+    width: calc(100% - 32px);
+  }
+
+  .admin-application-header .analytics-back-link {
+    width: fit-content;
+  }
+
+  .admin-application-heading {
+    flex-direction: column;
+  }
+
+  .admin-application-details-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+}

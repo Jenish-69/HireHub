@@ -249,6 +249,12 @@ class AuthIntegrationTests {
 		mockMvc.perform(get("/api/applications/" + applicationId)
 						.header("Authorization", "Bearer " + otherStudentToken))
 				.andExpect(status().isForbidden());
+		mockMvc.perform(get("/api/admin/applications/" + applicationId)
+						.header("Authorization", "Bearer " + studentToken))
+				.andExpect(status().isForbidden());
+		mockMvc.perform(get("/api/admin/applications/" + applicationId)
+						.header("Authorization", "Bearer " + recruiterToken))
+				.andExpect(status().isForbidden());
 		mockMvc.perform(get("/api/applications")
 						.header("Authorization", "Bearer " + studentToken))
 				.andExpect(status().isOk())
@@ -294,6 +300,17 @@ class AuthIntegrationTests {
 				.andExpect(status().isForbidden());
 
 		String adminToken = createAdminAndLogin();
+		mockMvc.perform(get("/api/admin/applications/" + applicationId)
+						.header("Authorization", "Bearer " + adminToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.applicantName").value("Test student"))
+				.andExpect(jsonPath("$.applicantEmail").value(email("student")))
+				.andExpect(jsonPath("$.jobTitle").value("Updated Integration Test Role"))
+				.andExpect(jsonPath("$.company").value("HireHub Test"))
+				.andExpect(jsonPath("$.resumeUrl").value("https://example.test/resume"))
+				.andExpect(jsonPath("$.coverLetter").value("Please consider my application."))
+				.andExpect(jsonPath("$.applicationStatus").value("Under Review"))
+				.andExpect(jsonPath("$.appliedAt").isNotEmpty());
 		long shortlistedCount = countApplicationStatus("Shortlisted");
 		long acceptedCount = countApplicationStatus("Accepted");
 		mockMvc.perform(get("/api/admin/analytics")
