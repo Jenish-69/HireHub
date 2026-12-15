@@ -95,6 +95,72 @@
   font-weight: 650;
 }
 
+.admin-application-current-status {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.admin-application-current-status strong {
+  color: #172554;
+}
+
+.admin-application-status-form {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-application-status-form label {
+  align-self: center;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-application-status-form select {
+  min-width: 190px;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #172554;
+  font: inherit;
+  font-size: 12px;
+}
+
+.admin-application-status-form select:focus-visible {
+  outline: 2px solid #bfdbfe;
+  border-color: #2563eb;
+}
+
+.admin-application-status-form button {
+  margin: 0;
+}
+
+.admin-application-status-error,
+.admin-application-status-success {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.admin-application-status-error {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.admin-application-status-success {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
 .admin-application-document {
   display: grid;
   gap: 13px;
@@ -149,5 +215,18 @@
   .admin-application-details-grid {
     grid-template-columns: 1fr;
     gap: 15px;
+  }
+
+  .admin-application-status-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-application-status-form label {
+    align-self: auto;
+  }
+
+  .admin-application-status-form select {
+    width: 100%;
   }
 }

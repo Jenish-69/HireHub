@@ -379,6 +379,14 @@
   color: #047857;
 }
 
+.student-stat-interview::before {
+  background: #7c3aed;
+}
+
+.student-stat-interview strong {
+  color: #6d28d9;
+}
+
 .student-stat-accepted::before {
   background: #10b981;
 }
@@ -438,6 +446,11 @@
   color: #047857;
 }
 
+.status-interview {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
 .status-rejected {
   background: #fef2f2;
   color: #b91c1c;
@@ -473,6 +486,14 @@
 .student-application-card:hover {
   border-color: #bfdbfe;
   box-shadow: 0 7px 20px rgba(23, 37, 84, 0.06);
+}
+
+.student-application-card.is-rejected {
+  border-left: 3px solid #dc2626;
+}
+
+.student-application-card.is-rejected:hover {
+  border-color: #fecaca;
 }
 
 .student-application-mark {
@@ -532,6 +553,127 @@
   text-decoration: none;
 }
 
+.student-application-status-message {
+  margin: 15px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid #2563eb;
+  border-radius: 8px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.student-application-status-message.is-rejected {
+  border-left-color: #dc2626;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.student-application-status-message.is-positive {
+  border-left: 3px solid #059669;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.student-application-status-message.is-interview {
+  border-left: 3px solid #7c3aed;
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.student-application-status-message.is-review {
+  border-left: 3px solid #d97706;
+  background: #fff7ed;
+  color: #b45309;
+}
+
+.student-application-current-stage {
+  margin: 12px 0 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.student-application-current-stage strong {
+  color: #172554;
+}
+
+.student-application-progress {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-progress-stage {
+  position: relative;
+  min-width: 0;
+  padding: 21px 3px 0;
+  color: #94a3b8;
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.student-progress-stage::before {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 6px);
+  z-index: 1;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #cbd5e1;
+  box-shadow: 0 0 0 1px #cbd5e1;
+  content: '';
+}
+
+.student-progress-stage:not(:last-child)::after {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 6px);
+  width: calc(100% - 12px);
+  height: 2px;
+  background: #e2e8f0;
+  content: '';
+}
+
+.student-progress-stage.is-complete {
+  color: #047857;
+}
+
+.student-progress-stage.is-complete::before {
+  background: #059669;
+  box-shadow: 0 0 0 1px #059669;
+}
+
+.student-progress-stage.is-complete:not(:last-child)::after {
+  background: #10b981;
+}
+
+.student-progress-stage.is-current {
+  color: #1d4ed8;
+  font-weight: 750;
+}
+
+.student-progress-stage.is-current::before {
+  background: #2563eb;
+  box-shadow: 0 0 0 2px #bfdbfe;
+}
+
+.student-application-progress.is-accepted .student-progress-stage.is-current {
+  color: #047857;
+}
+
+.student-application-progress.is-accepted .student-progress-stage.is-current::before {
+  background: #059669;
+  box-shadow: 0 0 0 2px #a7f3d0;
+}
+
 .student-withdraw-button {
   margin-top: 11px;
   color: #b91c1c;
@@ -589,32 +731,6 @@
   background: #ecfdf5;
 }
 
-.recruiter-application-filter {
-  display: grid;
-  min-width: 190px;
-  gap: 6px;
-  color: #64748b;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.recruiter-application-filter select {
-  width: 100%;
-  min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid #dbe3ef;
-  border-radius: 8px;
-  background: #fff;
-  color: #172554;
-  font: inherit;
-  font-size: 12px;
-}
-
-.recruiter-application-filter select:focus {
-  outline: 2px solid #bfdbfe;
-  border-color: #2563eb;
-}
-
 .recruiter-job-listing {
   align-items: flex-start;
 }
@@ -670,6 +786,45 @@
   font-weight: 700;
 }
 
+.recruiter-applicant-status-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 11px 0;
+}
+
+.recruiter-applicant-status-counts > strong,
+.recruiter-count-status {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.recruiter-count-status b {
+  margin-left: 3px;
+}
+
+.recruiter-count-status.status-shortlisted,
+.recruiter-count-status.status-accepted {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.recruiter-count-status.status-rejected {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.recruiter-count-status.status-under-review,
+.recruiter-count-status.status-interview {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
 .recruiter-dashboard .dashboard-list-item > div:first-child {
   flex: 1;
   min-width: 0;
@@ -719,6 +874,59 @@
   background: #eff6ff;
   color: #1d4ed8;
   font-size: 10px;
+}
+
+.recruiter-applicant-filters {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(170px, 0.7fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.recruiter-applicant-filters label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.recruiter-applicant-filters input,
+.recruiter-applicant-filters select {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #172554;
+  font: inherit;
+  font-size: 12px;
+}
+
+.recruiter-applicant-filters input:focus,
+.recruiter-applicant-filters select:focus {
+  outline: 2px solid #bfdbfe;
+  border-color: #2563eb;
+}
+
+.recruiter-clear-filters {
+  min-height: 38px;
+  white-space: nowrap;
+}
+
+.recruiter-clear-filters:disabled {
+  color: #94a3b8;
+  cursor: default;
+}
+
+.recruiter-filtered-count {
+  margin: 10px 0 0;
+  color: #64748b;
+  font-size: 11px;
 }
 
 .recruiter-applicant-list {
@@ -797,11 +1005,40 @@
   overflow-wrap: anywhere;
 }
 
-.recruiter-status-control {
+.recruiter-status-actions {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.recruiter-shortlist-button {
+  min-height: 40px;
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 8px;
+  background: #059669;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.recruiter-shortlist-button:hover:not(:disabled) {
+  background: #047857;
+}
+
+.recruiter-shortlist-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.recruiter-status-control {
+  display: grid;
+  gap: 5px;
+  margin-left: auto;
   color: #64748b;
   font-size: 11px;
   font-weight: 700;
@@ -1012,7 +1249,7 @@
 }
 
 .student-dashboard .student-stat-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 @media (max-width: 980px) {
@@ -1036,8 +1273,23 @@
     align-items: stretch;
     flex-direction: column;
   }
+}
 
-  .recruiter-application-filter {
+@media (max-width: 600px) {
+  .recruiter-applicant-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .recruiter-clear-filters {
+    justify-self: start;
+  }
+
+  .recruiter-status-actions {
+    align-items: stretch;
+  }
+
+  .recruiter-status-control {
     width: 100%;
+    margin-left: 0;
   }
 }

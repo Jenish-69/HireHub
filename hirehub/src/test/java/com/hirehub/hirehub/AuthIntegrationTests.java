@@ -279,6 +279,11 @@ class AuthIntegrationTests {
 						.content("{\"applicationStatus\":\"Under Review\"}"))
 				.andExpect(status().isForbidden());
 		mockMvc.perform(patch("/api/applications/" + applicationId + "/status")
+						.header("Authorization", "Bearer " + studentToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"applicationStatus\":\"Rejected\"}"))
+				.andExpect(status().isForbidden());
+		mockMvc.perform(patch("/api/applications/" + applicationId + "/status")
 						.header("Authorization", "Bearer " + recruiterToken)
 						.contentType(MediaType.APPLICATION_JSON)
 						.content("{\"applicationStatus\":\"Under Review\"}"))
@@ -288,6 +293,50 @@ class AuthIntegrationTests {
 						.header("Authorization", "Bearer " + recruiterToken))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].id").value(applicationId));
+		mockMvc.perform(patch("/api/applications/" + applicationId + "/status")
+						.header("Authorization", "Bearer " + recruiterToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"applicationStatus\":\"Shortlisted\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.applicationStatus").value("Shortlisted"));
+		mockMvc.perform(patch("/api/applications/" + applicationId + "/status")
+						.header("Authorization", "Bearer " + recruiterToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"applicationStatus\":\"Rejected\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.applicationStatus").value("Rejected"));
+		mockMvc.perform(patch("/api/applications/" + applicationId + "/status")
+						.header("Authorization", "Bearer " + recruiterToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"applicationStatus\":\"Interview\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.applicationStatus").value("Interview"));
+		mockMvc.perform(patch("/api/applications/" + applicationId + "/status")
+						.header("Authorization", "Bearer " + recruiterToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"applicationStatus\":\"Accepted\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.applicationStatus").value("Accepted"));
+		mockMvc.perform(get("/api/applications")
+						.header("Authorization", "Bearer " + recruiterToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].applicationStatus").value("Accepted"))
+				.andExpect(jsonPath("$[0].jobId").value(jobId));
+		mockMvc.perform(get("/api/applications")
+						.header("Authorization", "Bearer " + studentToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].applicationStatus").value("Accepted"));
+		mockMvc.perform(patch("/api/applications/" + applicationId + "/status")
+						.header("Authorization", "Bearer " + recruiterToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"applicationStatus\":\"Unsupported\"}"))
+				.andExpect(status().isBadRequest());
+		mockMvc.perform(patch("/api/applications/" + applicationId + "/status")
+						.header("Authorization", "Bearer " + recruiterToken)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"applicationStatus\":\"Under Review\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.applicationStatus").value("Under Review"));
 		mockMvc.perform(get("/api/applications")
 						.header("Authorization", "Bearer " + otherRecruiterToken))
 				.andExpect(status().isOk())
@@ -337,9 +386,25 @@ class AuthIntegrationTests {
 		mockMvc.perform(patch("/api/applications/" + applicationId + "/status")
 						.header("Authorization", "Bearer " + adminToken)
 						.contentType(MediaType.APPLICATION_JSON)
-						.content("{\"applicationStatus\":\"Shortlisted\"}"))
+						.content("{\"applicationStatus\":\"Accepted\"}"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.applicationStatus").value("Shortlisted"));
+				.andExpect(jsonPath("$.applicationStatus").value("Accepted"));
+		mockMvc.perform(get("/api/admin/applications/" + applicationId)
+						.header("Authorization", "Bearer " + adminToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.applicationStatus").value("Accepted"));
+		mockMvc.perform(get("/api/applications")
+						.header("Authorization", "Bearer " + recruiterToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].applicationStatus").value("Accepted"));
+		mockMvc.perform(get("/api/applications")
+						.header("Authorization", "Bearer " + studentToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].applicationStatus").value("Accepted"));
+		mockMvc.perform(get("/api/admin/analytics")
+						.header("Authorization", "Bearer " + adminToken))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.acceptedApplications").value(countApplicationStatus("Accepted")));
 		mockMvc.perform(delete("/api/applications/" + applicationId)
 						.header("Authorization", "Bearer " + studentToken))
 				.andExpect(status().isNoContent());

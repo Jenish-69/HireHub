@@ -19,7 +19,7 @@ type Job = {
 
 type JobDraft = Omit<Job, 'id'>;
 
-type ApplicationStatus = 'Applied' | 'Under Review' | 'Shortlisted' | 'Rejected';
+type ApplicationStatus = 'Applied' | 'Under Review' | 'Shortlisted' | 'Rejected' | 'Interview' | 'Accepted';
 
 type Application = {
   id: number;
@@ -28,20 +28,23 @@ type Application = {
   applicantEmail: string | null;
   resumeUrl: string | null;
   coverLetter: string | null;
-  applicationStatus: ApplicationStatus | null;
+  applicationStatus: string | null;
   appliedAt: string | null;
 };
 
-type ApplicationFilter = 'All statuses' | ApplicationStatus;
+type ApplicationFilter = 'All Applicants' | ApplicationStatus;
 
 const applicationStatuses: ApplicationStatus[] = [
   'Applied',
   'Under Review',
   'Shortlisted',
   'Rejected',
+  'Interview',
+  'Accepted',
 ];
 
-const applicationFilters: ApplicationFilter[] = ['All statuses', ...applicationStatuses];
+const applicationFilters: ApplicationFilter[] = ['All Applicants', ...applicationStatuses];
+const defaultApplicantFilter = { search: '', status: 'All Applicants' as ApplicationFilter };
 
 const emptyDraft: JobDraft = {
   title: '',
@@ -74,6 +77,10 @@ function getResumeHref(value: string | null) {
   }
 }
 
+function normalizeApplicationStatus(value: string | null | undefined) {
+  return value?.trim().toLowerCase() ?? '';
+}
+
 function validateJobDraft(job: JobDraft) {
   const requiredFields = [
     { label: 'Job title', value: job.title },
@@ -103,17 +110,22 @@ function RecruiterDashboard() {
   const { user } = useAuth();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
-  const [applicationFilter, setApplicationFilter] = useState<ApplicationFilter>('All statuses');
+  const [applicantFiltersByJob, setApplicantFiltersByJob] = useState<
+    Record<number, typeof defaultApplicantFilter>
+  >({});
   const [draft, setDraft] = useState<JobDraft>(emptyDraft);
   const [editingJobId, setEditingJobId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [deletingJobId, setDeletingJobId] = useState<number | null>(null);
-  const [updatingApplicationId, setUpdatingApplicationId] = useState<number | null>(null);
+  const [updatingApplicationStatuses, setUpdatingApplicationStatuses] = useState<
+    Record<number, ApplicationStatus>
+  >({});
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [feedback, setFeedback] = useState('');
   const savingRef = useRef(false);
+  const updatingApplicationIdsRef = useRef(new Set<number>());
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -156,6 +168,16 @@ function RecruiterDashboard() {
     }
     return grouped;
   }, [applications]);
+
+  const updateApplicantFilter = (
+    jobId: number,
+    updates: Partial<typeof defaultApplicantFilter>,
+  ) => {
+    setApplicantFiltersByJob((current) => ({
+      ...current,
+      [jobId]: { ...defaultApplicantFilter, ...current[jobId], ...updates },
+    }));
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -245,11 +267,22 @@ function RecruiterDashboard() {
   };
 
   const updateApplicationStatus = async (application: Application, applicationStatus: ApplicationStatus) => {
-    setUpdatingApplicationId(application.id);
-    setError('');
-    setFeedback('');
+    if (updatingApplicationIdsRef.current.has(application.id)
+      || normalizeApplicationStatus(application.applicationStatus) === normalizeApplicationStatus(applicationStatus)) {
+      return;
+    }
+
     const applicantName = application.applicantName?.trim() || 'Applicant';
     const jobTitle = jobs.find((job) => job.id === application.jobId)?.title;
+    if (applicationStatus === 'Rejected'
+      && !window.confirm(`Reject ${applicantName}${jobTitle ? ` for ${jobTitle}` : ''}?`)) {
+      return;
+    }
+
+    updatingApplicationIdsRef.current.add(application.id);
+    setUpdatingApplicationStatuses((current) => ({ ...current, [application.id]: applicationStatus }));
+    setError('');
+    setFeedback('');
     try {
       const response = await apiFetch(`/api/applications/${application.id}/status`, {
         method: 'PATCH',
@@ -259,8 +292,11 @@ function RecruiterDashboard() {
       if (!response.ok) {
         throw new Error(await getResponseError(response, 'Could not update this application.'));
       }
+      const updatedApplication: Application = await response.json();
       setApplications((current) => current.map((item) =>
-        item.id === application.id ? { ...item, applicationStatus } : item,
+        item.id === application.id
+          ? { ...item, applicationStatus: updatedApplication.applicationStatus }
+          : item,
       ));
       setFeedback(
         `Status updated to ${applicationStatus} for ${applicantName}${jobTitle ? ` on ${jobTitle}` : ''}.`,
@@ -268,7 +304,12 @@ function RecruiterDashboard() {
     } catch (statusError) {
       setError(statusError instanceof Error ? statusError.message : 'Could not update this application.');
     } finally {
-      setUpdatingApplicationId(null);
+      updatingApplicationIdsRef.current.delete(application.id);
+      setUpdatingApplicationStatuses((current) => {
+        const remaining = { ...current };
+        delete remaining[application.id];
+        return remaining;
+      });
     }
   };
 
@@ -397,25 +438,6 @@ function RecruiterDashboard() {
               <p className="dashboard-eyebrow">YOUR LISTINGS</p>
               <h2 id="listings-title">{jobs.length} {jobs.length === 1 ? 'job' : 'jobs'}</h2>
             </div>
-            <label className="recruiter-application-filter">
-              Filter applicants
-              <select
-                value={applicationFilter}
-                onChange={(event) => {
-                  const nextFilter = applicationFilters.find((filter) => filter === event.target.value);
-                  if (nextFilter) setApplicationFilter(nextFilter);
-                }}
-              >
-                {applicationFilters.map((filter) => (
-                  <option key={filter} value={filter}>
-                    {filter}
-                    {filter === 'All statuses'
-                      ? ` (${applications.length})`
-                      : ` (${applications.filter((application) => application.applicationStatus === filter).length})`}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
           {loading ? (
             <p className="dashboard-muted" role="status">Loading your listings...</p>
@@ -436,9 +458,22 @@ function RecruiterDashboard() {
             <div className="dashboard-list">
               {jobs.map((job) => {
                 const jobApplicants = applicantsByJob.get(job.id) ?? [];
-                const filteredApplicants = applicationFilter === 'All statuses'
-                  ? jobApplicants
-                  : jobApplicants.filter((application) => application.applicationStatus === applicationFilter);
+                const applicantFilter = applicantFiltersByJob[job.id] ?? defaultApplicantFilter;
+                const normalizedSearch = applicantFilter.search.trim().toLowerCase();
+                const filteredApplicants = jobApplicants.filter((application) => {
+                  const matchesStatus = applicantFilter.status === 'All Applicants'
+                    || normalizeApplicationStatus(application.applicationStatus)
+                      === normalizeApplicationStatus(applicantFilter.status);
+                  const searchText = `${application.applicantName ?? ''} ${application.applicantEmail ?? ''}`
+                    .toLowerCase();
+                  return matchesStatus && (!normalizedSearch || searchText.includes(normalizedSearch));
+                });
+                const statusCounts = applicationStatuses.map((status) => ({
+                  status,
+                  count: jobApplicants.filter((application) =>
+                    normalizeApplicationStatus(application.applicationStatus)
+                      === normalizeApplicationStatus(status)).length,
+                }));
                 return (
                   <article className="dashboard-list-item recruiter-job-listing" key={job.id}>
                     <div className="recruiter-job-listing-content">
@@ -450,25 +485,69 @@ function RecruiterDashboard() {
                         <span className="recruiter-listing-status">Public listing</span>
                       </div>
                       <div className="recruiter-listing-meta">
-                        <span>{jobApplicants.length} {jobApplicants.length === 1 ? 'application' : 'applications'}</span>
+                        <span>{jobApplicants.length} {jobApplicants.length === 1 ? 'applicant' : 'applicants'}</span>
                         {job.createdAt && <span>Posted {formatAppliedAt(job.createdAt)}</span>}
+                      </div>
+                      <div className="recruiter-applicant-status-counts" aria-label="Applicant status totals">
+                        <strong>{jobApplicants.length} total</strong>
+                        {statusCounts.map(({ status, count }) => (
+                          <span className={`recruiter-count-status status-${status.toLowerCase().replaceAll(' ', '-')}`} key={status}>
+                            {status}: <b>{count}</b>
+                          </span>
+                        ))}
                       </div>
                       <Link to={`/jobs/${job.id}`}>View public listing</Link>
                       <details className="recruiter-applicant-details">
                         <summary>
-                          Applicants
+                          View applicants
                           <span className="recruiter-applicant-count">
-                            {applicationFilter === 'All statuses'
-                              ? jobApplicants.length
-                              : `${filteredApplicants.length}/${jobApplicants.length}`}
+                            {jobApplicants.length}
                           </span>
                         </summary>
+                        <div className="recruiter-applicant-filters">
+                          <label>
+                            Search applicants
+                            <input
+                              type="search"
+                              placeholder="Name or email"
+                              value={applicantFilter.search}
+                              onChange={(event) => updateApplicantFilter(job.id, { search: event.target.value })}
+                            />
+                          </label>
+                          <label>
+                            Filter by status
+                            <select
+                              value={applicantFilter.status}
+                              onChange={(event) => {
+                                const nextFilter = applicationFilters.find((filter) => filter === event.target.value);
+                                if (nextFilter) updateApplicantFilter(job.id, { status: nextFilter });
+                              }}
+                            >
+                              {applicationFilters.map((filter) => (
+                                <option key={filter} value={filter}>
+                                  {filter === 'All Applicants'
+                                    ? `${filter} (${jobApplicants.length})`
+                                    : `${filter} (${statusCounts.find((item) => item.status === filter)?.count ?? 0})`}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <button
+                            className="dashboard-text-button recruiter-clear-filters"
+                            type="button"
+                            disabled={!applicantFilter.search && applicantFilter.status === 'All Applicants'}
+                            onClick={() => updateApplicantFilter(job.id, defaultApplicantFilter)}
+                          >
+                            Clear filters
+                          </button>
+                        </div>
+                        <p className="recruiter-filtered-count" role="status">
+                          Showing {filteredApplicants.length} of {jobApplicants.length} applicants
+                        </p>
                         {jobApplicants.length === 0 ? (
-                          <p className="dashboard-muted">No applicants for this listing yet. New applications will appear here.</p>
+                          <p className="dashboard-muted">No applicants for this job yet. New applications will appear here.</p>
                         ) : filteredApplicants.length === 0 ? (
-                          <p className="dashboard-muted">
-                            No applicants for this listing have the “{applicationFilter}” status.
-                          </p>
+                          <p className="dashboard-muted">No applicants match these search and status filters.</p>
                         ) : (
                           <div className="recruiter-applicant-list">
                             {filteredApplicants.map((application) => {
@@ -478,6 +557,12 @@ function RecruiterDashboard() {
                               const coverLetter = application.coverLetter?.trim();
                               const status = application.applicationStatus?.trim() || '';
                               const statusLabel = status || 'Unknown status';
+                              const normalizedStatus = normalizeApplicationStatus(status);
+                              const updatingTo = updatingApplicationStatuses[application.id];
+                              const isUpdating = Boolean(updatingTo);
+                              const hasSupportedStatus = applicationStatuses.some(
+                                (supportedStatus) => supportedStatus === status,
+                              );
 
                               return (
                                 <article className="recruiter-applicant-card" key={application.id}>
@@ -502,35 +587,57 @@ function RecruiterDashboard() {
                                     )}
                                     <span>Applied {formatAppliedAt(application.appliedAt)}</span>
                                   </div>
-                                  {coverLetter && (
-                                    <details className="recruiter-cover-letter">
-                                      <summary>Cover letter</summary>
-                                      <p>{coverLetter}</p>
-                                    </details>
-                                  )}
-                                  <label className="recruiter-status-control">
-                                    Update status
-                                    <select
-                                      aria-label={`Update status for ${applicantName}`}
-                                      disabled={updatingApplicationId === application.id}
-                                      value={application.applicationStatus ?? ''}
-                                      onChange={(event) => {
-                                        const nextStatus = applicationStatuses.find(
-                                          (next) => next === event.target.value,
-                                        );
-                                        if (nextStatus && nextStatus !== application.applicationStatus) {
-                                          void updateApplicationStatus(application, nextStatus);
-                                        }
-                                      }}
+                                  <details className="recruiter-cover-letter">
+                                    <summary>Cover letter</summary>
+                                    <p>{coverLetter || 'No cover letter provided.'}</p>
+                                  </details>
+                                  <div className="recruiter-status-actions">
+                                    <button
+                                      className="recruiter-shortlist-button"
+                                      type="button"
+                                      disabled={isUpdating || normalizedStatus === 'shortlisted'}
+                                      onClick={() => void updateApplicationStatus(application, 'Shortlisted')}
                                     >
-                                      {!application.applicationStatus && (
-                                        <option value="" disabled>Unknown status</option>
-                                      )}
-                                      {applicationStatuses.map((nextStatus) => (
-                                        <option key={nextStatus} value={nextStatus}>{nextStatus}</option>
-                                      ))}
-                                    </select>
-                                  </label>
+                                      {updatingTo === 'Shortlisted'
+                                        ? 'Updating...'
+                                        : normalizedStatus === 'shortlisted' ? 'Shortlisted' : 'Shortlist'}
+                                    </button>
+                                    <button
+                                      className="dashboard-danger-button"
+                                      type="button"
+                                      disabled={isUpdating || normalizedStatus === 'rejected'}
+                                      onClick={() => void updateApplicationStatus(application, 'Rejected')}
+                                    >
+                                      {updatingTo === 'Rejected'
+                                        ? 'Updating...'
+                                        : normalizedStatus === 'rejected' ? 'Rejected' : 'Reject'}
+                                    </button>
+                                    <label className="recruiter-status-control">
+                                      Update status
+                                      <select
+                                        aria-label={`Update status for ${applicantName}`}
+                                        disabled={isUpdating}
+                                        value={application.applicationStatus ?? ''}
+                                        onChange={(event) => {
+                                          const nextStatus = applicationStatuses.find(
+                                            (next) => next === event.target.value,
+                                          );
+                                          if (nextStatus && normalizeApplicationStatus(nextStatus) !== normalizedStatus) {
+                                            void updateApplicationStatus(application, nextStatus);
+                                          }
+                                        }}
+                                      >
+                                        {(!application.applicationStatus || !hasSupportedStatus) && (
+                                          <option value={application.applicationStatus ?? ''} disabled>
+                                            {statusLabel}
+                                          </option>
+                                        )}
+                                        {applicationStatuses.map((nextStatus) => (
+                                          <option key={nextStatus} value={nextStatus}>{nextStatus}</option>
+                                        ))}
+                                      </select>
+                                    </label>
+                                  </div>
                                 </article>
                               );
                             })}

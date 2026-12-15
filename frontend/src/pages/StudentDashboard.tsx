@@ -4,19 +4,26 @@ import { apiFetch, getResponseError } from '../auth/api';
 import { useAuth } from '../auth/useAuth';
 import './Dashboard.css';
 
-type ApplicationStatus = 'Applied' | 'Under Review' | 'Shortlisted' | 'Accepted' | 'Rejected';
-
 type Application = {
   id: number;
   jobId: number;
   jobTitle: string;
   company: string;
-  applicationStatus: ApplicationStatus;
+  applicationStatus: string;
   appliedAt: string;
   resumeUrl: string;
 };
 
 const RECENT_APPLICATION_LIMIT = 5;
+const applicationProgressStages = ['Applied', 'Under Review', 'Shortlisted', 'Interview', 'Accepted'];
+const applicationStatusMessages: Record<string, string> = {
+  applied: 'Your application has been submitted successfully.',
+  'under review': 'Your application is under review.',
+  shortlisted: 'Congratulations! Your application has been shortlisted.',
+  rejected: 'Your application was not selected for this position.',
+  interview: 'You have progressed to the interview stage.',
+  accepted: 'Congratulations! You have been selected for this position.',
+};
 
 function formatAppliedAt(value: string) {
   const date = new Date(value);
@@ -73,6 +80,11 @@ function StudentDashboard() {
         key: 'shortlisted',
         label: 'Shortlisted',
         count: applications.filter((application) => application.applicationStatus === 'Shortlisted').length,
+      },
+      {
+        key: 'interview',
+        label: 'Interview',
+        count: applications.filter((application) => application.applicationStatus === 'Interview').length,
       },
       {
         key: 'accepted',
@@ -170,38 +182,86 @@ function StudentDashboard() {
             </div>
           ) : (
             <div className="student-application-list">
-              {recentApplications.map((application) => (
-                <article className="student-application-card" key={application.id}>
-                  <div className="student-application-mark" aria-hidden="true">
-                    {application.company.charAt(0).toUpperCase()}
-                  </div>
-                  <div className="student-application-details">
-                    <div className="student-application-heading">
-                      <div>
-                        <Link className="student-job-title" to={`/jobs/${application.jobId}`}>
-                          {application.jobTitle}
-                        </Link>
-                        <p>{application.company}</p>
+              {recentApplications.map((application) => {
+                const status = application.applicationStatus?.trim() || 'Unknown status';
+                const normalizedStatus = status.toLowerCase();
+                const isRejected = normalizedStatus === 'rejected';
+                const messageStatusClass = normalizedStatus === 'rejected'
+                  ? 'is-rejected'
+                  : normalizedStatus === 'accepted' || normalizedStatus === 'shortlisted'
+                    ? 'is-positive'
+                    : normalizedStatus === 'interview'
+                      ? 'is-interview'
+                      : normalizedStatus === 'under review' ? 'is-review' : '';
+                const progressIndex = applicationProgressStages.findIndex(
+                  (stage) => stage.toLowerCase() === normalizedStatus,
+                );
+                const statusMessage = applicationStatusMessages[normalizedStatus]
+                  ?? 'Your application status is being updated.';
+
+                return (
+                  <article className={`student-application-card${isRejected ? ' is-rejected' : ''}`} key={application.id}>
+                    <div className="student-application-mark" aria-hidden="true">
+                      {application.company.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="student-application-details">
+                      <div className="student-application-heading">
+                        <div>
+                          <Link className="student-job-title" to={`/jobs/${application.jobId}`}>
+                            {application.jobTitle}
+                          </Link>
+                          <p>{application.company}</p>
+                        </div>
+                        <span className={`student-status-badge status-${normalizedStatus.replace(/[^a-z0-9]+/g, '-') || 'unknown'}`}>
+                          {status}
+                        </span>
                       </div>
-                      <span className={`student-status-badge status-${application.applicationStatus.toLowerCase().replaceAll(' ', '-')}`}>
-                        {application.applicationStatus}
-                      </span>
+                      <div className="student-application-meta">
+                        <span>Applied {formatAppliedAt(application.appliedAt)}</span>
+                        <a href={application.resumeUrl} target="_blank" rel="noreferrer">View resume</a>
+                      </div>
+                      <p className={`student-application-status-message ${messageStatusClass}`} role="status">
+                        {statusMessage}
+                      </p>
+                      <p className="student-application-current-stage">
+                        Current stage: <strong>{status}</strong>
+                      </p>
+                      <ol
+                        className={`student-application-progress${isRejected ? ' is-rejected' : ''}${normalizedStatus === 'accepted' ? ' is-accepted' : ''}`}
+                        aria-label={`Application progress: ${status}`}
+                      >
+                        {applicationProgressStages.map((stage, index) => {
+                          const isComplete = isRejected
+                            ? index === 0
+                            : progressIndex >= 0 && index < progressIndex;
+                          const isCurrent = !isRejected && index === progressIndex;
+                          return (
+                            <li
+                              className={[
+                                'student-progress-stage',
+                                isComplete ? 'is-complete' : '',
+                                isCurrent ? 'is-current' : '',
+                              ].filter(Boolean).join(' ')}
+                              key={stage}
+                              aria-current={isCurrent ? 'step' : undefined}
+                            >
+                              <span>{stage}</span>
+                            </li>
+                          );
+                        })}
+                      </ol>
+                      <button
+                        className="dashboard-text-button student-withdraw-button"
+                        type="button"
+                        disabled={withdrawingId === application.id}
+                        onClick={() => void withdrawApplication(application)}
+                      >
+                        {withdrawingId === application.id ? 'Withdrawing...' : 'Withdraw application'}
+                      </button>
                     </div>
-                    <div className="student-application-meta">
-                      <span>Applied {formatAppliedAt(application.appliedAt)}</span>
-                      <a href={application.resumeUrl} target="_blank" rel="noreferrer">View resume</a>
-                    </div>
-                    <button
-                      className="dashboard-text-button student-withdraw-button"
-                      type="button"
-                      disabled={withdrawingId === application.id}
-                      onClick={() => void withdrawApplication(application)}
-                    >
-                      {withdrawingId === application.id ? 'Withdrawing...' : 'Withdraw application'}
-                    </button>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
               {applications.length > RECENT_APPLICATION_LIMIT && (
                 <Link className="dashboard-text-button student-all-applications-link" to="/applications">
                   View all {applications.length} applications
